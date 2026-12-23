@@ -1,6 +1,6 @@
 # Mando PC
 
-**[Probar la demo en el navegador](https://alvaro1783.github.io/mando-pc/)** (no controla ningún PC, es una simulación)
+**[Probar la demo en el navegador](https://alvaroegeasanchez.github.io/mando-pc/)** (no controla ningún PC, es una simulación)
 
 Convierte el móvil en el mando de tu ordenador. Pensado para ver series con el portátil conectado por HDMI a una tele que no es smart, sin levantarse del sofá.
 
