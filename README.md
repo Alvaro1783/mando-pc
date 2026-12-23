@@ -18,19 +18,24 @@ El porqué de cada decisión, los problemas y lo que falta están en la [memoria
 
 ## Cómo se usa
 
-Necesita Windows 10 u 11 con wifi y [Python 3](https://www.python.org/downloads/), que es gratis. En el móvil no se instala nada.
+Necesitas un PC con Windows 10 u 11 que tenga wifi e internet, y cualquier móvil o tableta con cámara y navegador. No hay que instalar nada en ninguno de los dos.
 
-1. Arriba en esta página, pulsa **Code > Download ZIP**.
-2. Haz clic derecho en el ZIP y elige **Extraer todo**. No funciona si se abre dentro del ZIP.
-3. En la carpeta nueva, abre `CONECTAR MOVIL.bat`. Se abre una página con dos QR, creados en ese momento para tu PC.
-4. Escanea el primero con la cámara del móvil para unirte a la wifi del PC.
-5. Escanea el segundo para abrir el mando y añádelo a la pantalla de inicio.
+1. En el PC, descarga **[MandoPC.exe](https://github.com/alvaroegeasanchez/mando-pc/releases/latest/download/MandoPC.exe)** y ábrelo. Aparece una página con dos QR, creados en ese momento para tu PC.
+2. Con la cámara del móvil, escanea el primero para unirte a la wifi del PC.
+3. Escanea el segundo para abrir el mando. Para tenerlo como una app, elige «Añadir a pantalla de inicio» en el menú del navegador o en el botón de compartir.
 
-**Avisos de Windows:** al abrirlo puede salir "Windows protegió su PC", porque el archivo viene de internet y no está firmado. El código está aquí para revisarlo; si te fías, pulsa **Más información > Ejecutar de todas formas**. Si pregunta por el firewall, permite el acceso.
+La próxima vez abre `MandoPC.exe`, conecta el móvil a la wifi del PC y toca el icono. Para cerrarlo, pulsa **Apagar el mando** en la página de los QR.
 
-**Si la wifi no se enciende sola,** actívala en Configuración > Red e Internet > Zona con cobertura inalámbrica móvil. El PC tiene que estar conectado a internet.
+**Avisos de Windows, la primera vez:**
 
-`ARRANQUE-AUTOMATICO.bat` hace que se abra al iniciar sesión; ejecutarlo otra vez lo quita.
+- **«Windows protegió su PC»:** sale porque el programa no está firmado. El código está aquí para revisarlo, y GitHub crea el `.exe` a partir de él. Si te fías, pulsa **Más información > Ejecutar de todas formas**.
+- **Firewall:** permite el acceso, también en redes públicas. Sin eso, el móvil no puede llegar al PC.
+
+**Si la wifi no se enciende sola,** actívala en Configuración > Red e Internet > Zona con cobertura inalámbrica móvil.
+
+### Desde el código
+
+Con [Python 3](https://www.python.org/downloads/) instalado, descarga el proyecto (**Code > Download ZIP**), extráelo y abre `CONECTAR MOVIL.bat`. `ARRANQUE-AUTOMATICO.bat` hace que se abra al iniciar sesión; ejecutarlo otra vez lo quita.
 
 ## Cómo funciona
 
@@ -42,6 +47,7 @@ Móvil (navegador) ── HTTP por la wifi del PC ──> mando.py ──> API d
 - `pagina.html`: interfaz del móvil, sin frameworks.
 - `conectar.html` y `qr.js`: pantalla con los QR, visible solo desde el propio PC.
 - `wifi.ps1`: enciende la zona wifi con la API de Windows.
+- `.github/workflows/exe.yml`: crea `MandoPC.exe` con PyInstaller, lo prueba en un Windows limpio y publica cada versión.
 
 ## Seguridad
 

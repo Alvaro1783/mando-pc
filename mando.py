@@ -210,7 +210,7 @@ class Mando(BaseHTTPRequestHandler):
         """Tres filtros antes de obedecer: red del PC, aparato no bloqueado y clave correcta."""
         ip = self.client_address[0]
         if ip != "127.0.0.1" and ipaddress.ip_address(ip) not in RED:
-            self.error(403, "Conecta el iPhone a la wifi creada por el PC")
+            self.error(403, "Conecta el móvil a la wifi creada por el PC")
             return False
         n, cuando = fallos.get(ip, (0, 0))
         if n >= MAX_FALLOS and time.time() - cuando < BLOQUEO_SEG:

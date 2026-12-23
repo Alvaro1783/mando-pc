@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Mando del PC</title>
 <meta name="description" content="Demostración de un mando a distancia para el PC. Un menú lleva a cinco secciones: mando con ratón, abrir webs de series, teclado, temporizador para dormir y pantallas. Una tele dibujada reacciona a cada botón. Fondo oscuro con botones naranjas. También: remote control, mando de tele, control multimedia.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mando PC">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mando PC">
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 body{margin:0;background:#17120f;color:#f6eee6;font:16px/1.45 -apple-system,system-ui,sans-serif;touch-action:manipulation}
@@ -41,7 +41,7 @@ input{font:16px -apple-system,system-ui,sans-serif;width:100%;min-height:56px;bo
 <div id="pad">Desliza para mover el ratón. Toca para hacer clic.</div></section>
 <section id="abrir" class="g dos" hidden></section>
 <section id="escribir" class="g dos" hidden><p class="a">Toca antes el buscador con el ratón del mando. Lo que escribas aquí aparecerá en el PC.</p>
-<input class="a" id="texto" maxlength="200" aria-label="Texto para escribir en el PC" placeholder="Batalla de restaurantes" autocomplete="off">
+<input class="a" id="texto" maxlength="200" aria-label="Texto para escribir en el PC" placeholder="Título de una serie" autocomplete="off">
 <button class="p a" id="enviar">Escribir en el PC</button><button data-o="borrar">Borrar una letra</button><button data-o="intro">Intro</button></section>
 <section id="dormir" class="g" hidden><p class="a">Al acabar el tiempo, el PC pausa la serie y se suspende. No se cierra nada.</p>
 <button data-d="30">30 min</button><button data-d="60">1 hora</button><button data-d="90">1 h 30</button><button class="a" data-d="0">Quitar el temporizador</button></section>
