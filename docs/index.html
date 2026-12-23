@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Mando del PC</title>
+<meta name="claude:search" content="Demostración de un mando a distancia para el PC. Un menú lleva a cinco secciones: mando con ratón, abrir webs de series, teclado, temporizador para dormir y pantallas. Una tele dibujada reacciona a cada botón. Fondo oscuro con botones naranjas. También: remote control, mando de tele, control multimedia.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mando PC">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:#17120f;color:#f6eee6;font:16px/1.45 -apple-system,system-ui,sans-serif;touch-action:manipulation}
+main{max-width:520px;margin:auto;padding:16px 16px 32px;display:grid;gap:14px}
+header{display:flex;align-items:center;gap:12px;min-height:44px}h1{font-size:26px;line-height:1.05;margin:0;font-weight:800}
+p{margin:0;color:#c9b8a8}#aviso{color:#ffb59c;min-height:22px}
+button{font:600 16px -apple-system,system-ui,sans-serif;color:inherit;background:#352b25;border:0;border-radius:16px;min-height:60px;padding:8px;cursor:pointer}
+button:active{background:#54443a}button:focus-visible,input:focus-visible{outline:3px solid #ff9a78;outline-offset:2px}
+.p{background:#ff6b3d;color:#1d0d06;font-weight:800}.p:active{background:#ff8b66}
+#volver{min-height:44px;padding:0 16px}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.dos{grid-template-columns:repeat(2,minmax(0,1fr))}.a{grid-column:1/-1}
+#pausa{font-size:21px;min-height:78px}
+#menu button{text-align:left;padding:16px;min-height:128px;display:grid;align-content:space-between;gap:10px}
+#menu button:last-child:nth-child(odd){grid-column:1/-1;min-height:104px}
+#menu svg{width:34px;height:34px;fill:none;stroke:#ff8b66;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#menu b{display:block;font-size:19px;line-height:1.2}#menu span{font-weight:400;font-size:14px;color:#c9b8a8}
+#pad{grid-column:1/-1;height:170px;border-radius:16px;background:#241d19;border:1px solid #4a3d34;display:grid;place-items:center;text-align:center;padding:12px;color:#c9b8a8;touch-action:none;user-select:none;-webkit-user-select:none}
+input{font:16px -apple-system,system-ui,sans-serif;width:100%;min-height:56px;border-radius:14px;border:1px solid #6a584c;background:#241d19;color:inherit;padding:0 14px}
+</style><style>#tv{position:relative;aspect-ratio:16/9;background:#050505;border:7px solid #2b2521;border-radius:12px;overflow:hidden}
+#web{position:absolute;inset:0;background:#e9e4dd;color:#2a211b}#web i{position:absolute;left:3%;top:4%;width:60%;height:10%;border-radius:9px;background:#fff;font:600 12px/1.6 system-ui;padding:0 8px;overflow:hidden;white-space:nowrap}
+#web b{position:absolute;right:3%;width:19%;height:19%;border-radius:5px;background:#cfc6bb}
+#v{position:absolute;left:3%;top:18%;width:73%;height:73%;overflow:hidden;border-radius:6px;transition:.3s}.full #v{left:0;top:0;width:100%;height:100%;border-radius:0}#v svg{width:100%;height:100%;display:block}
+#av{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);background:#000c;border-radius:12px;padding:8px 14px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .2s}#av.on{opacity:1}
+#cur{position:absolute;width:18px;left:50%;top:50%;filter:drop-shadow(0 1px 1px #000)}
+.tren{animation:t 9s linear infinite}@keyframes t{from{transform:translateX(-330px)}to{transform:translateX(420px)}}.stop .tren{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.tren{animation:none;transform:translateX(120px)}#v{transition:none}}</style></head><body><main>
+<p>Versión de muestra: mira cómo reacciona la tele. No controla tu PC.</p><div id="tv" role="img" aria-label="Tele con una serie de ejemplo"><div id="web"><i id="busca"></i><b style="top:18%"></b><b style="top:41%"></b><b style="top:64%"></b></div><div id="v"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#2b1b4d"/><stop offset=".7" stop-color="#d9577a"/><stop offset="1" stop-color="#ffb26b"/></linearGradient></defs>
+<path fill="url(#s)" d="M0 0h320v180H0z"/><circle cx="232" cy="88" r="25" fill="#ffe1a3"/><path fill="#8c3a68" d="M0 118Q45 62 92 104T190 92T320 112V180H0z"/><path fill="#4a2350" d="M0 138Q70 102 140 130T320 122V180H0z"/>
+<path fill="#1d1230" d="M0 146h320v5H0zM20 150h7v30h-7zM80 150h7v30h-7zM140 150h7v30h-7zM200 150h7v30h-7zM260 150h7v30h-7z"/>
+<g class="tren"><path fill="#f3e9dc" d="M-60 126h112q18 0 26 20H-60z"/><path fill="#ff6b3d" d="M-60 139h136l3 7H-60z"/><path fill="#2b1b4d" d="M-52 130h16v7h-16zM-30 130h16v7h-16zM-8 130h16v7H-8zM14 130h16v7H14zM38 130h14q7 1 11 7H38z"/></g></svg></div><div id="av"></div><svg id="cur" viewBox="0 0 20 24" aria-hidden="true"><path fill="#fff" stroke="#000" stroke-width="1.5" d="M2 1v18l5-5 3 8 4-2-4-7h7z"/></svg></div>
+<header><button id="volver" hidden>Inicio</button><h1 id="titulo"></h1></header>
+<p id="aviso" role="status"></p>
+<section id="menu" class="g dos"></section>
+<section id="mando" class="g" hidden><button id="pausa" class="p a" data-o="pausa">Pausa / Seguir</button>
+<button data-o="atras">Atrás</button><button data-o="pantalla">Pantalla completa</button><button data-o="adelante">Adelante</button>
+<button data-o="bajar">Volumen −</button><button data-o="silencio">Silencio</button><button data-o="subir">Volumen +</button>
+<div id="pad">Desliza para mover el ratón. Toca para hacer clic.</div></section>
+<section id="abrir" class="g dos" hidden></section>
+<section id="escribir" class="g dos" hidden><p class="a">Toca antes el buscador con el ratón del mando. Lo que escribas aquí aparecerá en el PC.</p>
+<input class="a" id="texto" maxlength="200" aria-label="Texto para escribir en el PC" placeholder="Batalla de restaurantes" autocomplete="off">
+<button class="p a" id="enviar">Escribir en el PC</button><button data-o="borrar">Borrar una letra</button><button data-o="intro">Intro</button></section>
+<section id="dormir" class="g" hidden><p class="a">Al acabar el tiempo, el PC pausa la serie y se suspende. No se cierra nada.</p>
+<button data-d="30">30 min</button><button data-d="60">1 hora</button><button data-d="90">1 h 30</button><button class="a" data-d="0">Quitar el temporizador</button></section>
+<section id="pantallas" class="g" hidden><button data-o="solo_tele">Solo tele</button><button data-o="duplicar">Tele y PC</button><button data-o="solo_pc">Solo PC</button></section>
+</main><script>{
+const $=i=>document.getElementById(i),tv=$('tv'),lim=(n,m)=>Math.max(0,Math.min(m,n));let on=true,vol=40,mudo=false,x=50,y=50,h;
+const av=t=>{$('av').textContent=t;$('av').classList.add('on');clearTimeout(h);h=setTimeout(()=>$('av').classList.remove('on'),1300)};
+const volumen=n=>{mudo=false;vol=lim(vol+n,100);av('Volumen '+vol)},pausa=()=>{on=!on;tv.classList.toggle('stop',!on);av(on?'Sigue':'En pausa')};
+const H={pausa,clic:pausa,atras:()=>av('10 segundos atrás'),adelante:()=>av('10 segundos adelante'),subir:()=>volumen(4),bajar:()=>volumen(-4),
+ silencio(){mudo=!mudo;av(mudo?'Silencio':'Volumen '+vol)},pantalla(){av(tv.classList.toggle('full')?'Pantalla completa':'Ventana')},
+ borrar(){$('busca').textContent=[...$('busca').textContent].slice(0,-1).join('')},intro:()=>av('Buscando…'),
+ solo_tele:()=>av('Se ve solo en la tele'),duplicar:()=>av('Se ve en la tele y el PC'),solo_pc:()=>av('Se ve solo en el PC')};
+self.simular=async(r,d)=>{const [,z,o]=r.split('/');
+ if(z==='hacer')H[o]();if(z==='abrir'){tv.classList.remove('full');$('busca').textContent=o;av('Abriendo '+document.querySelector('[data-w='+o+']').textContent)}
+ if(z==='raton'){x=lim(x+d.dx*.22,96);y=lim(y+d.dy*.4,92);$('cur').style.left=x+'%';$('cur').style.top=y+'%'}
+ if(z==='escribir'){tv.classList.remove('full');$('busca').textContent+=d.texto;av('Escrito')}
+ if(z==='dormir'){const t=new Date(Date.now()+d.min*6e4);$('aviso').textContent=d.min?'El PC se suspenderá a las '+t.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):'Temporizador quitado'}
+ return true}}</script>
+<script>{
+const $=i=>document.getElementById(i),k=new URLSearchParams(location.search).get('k')||'';
+// Para añadir una sección: una línea aquí y su <section> arriba.
+const SECCIONES=[
+ ['mando','Mando','Pausa, volumen y ratón','<path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 6v4M10 8h4M10 15h.1M14 15h.1M10 18h.1M14 18h.1"/>'],
+ ['abrir','Abrir','Netflix, Prime, YouTube…','<path d="M3 5h18v12H3zM8 21h8M10 8.500l5 2.500-5 2.500z"/>'],
+ ['escribir','Escribir','Teclado para buscar','<path d="M2 6h20v12H2zM6 10h.1M10 10h.1M14 10h.1M18 10h.1M7 14h10"/>'],
+ ['dormir','Dormir','Suspende el PC a su hora','<path d="M20 14A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10z"/>'],
+ ['pantallas','Pantallas','Tele, PC o las dos','<path d="M2 4h13v9H2zM6 17h5M17 9h5v11h-7v-3"/>']];
+const WEBS=[['netflix','Netflix'],['prime','Prime Video'],['youtube','YouTube'],['atresplayer','atresplayer'],['rtve','RTVE Play'],['spotify','Spotify']];
+const avisar=t=>$('aviso').textContent=t;
+async function pedir(ruta,datos={}){
+ if(self.simular)return self.simular(ruta,datos);
+ try{const r=await fetch(ruta+'?k='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(datos)}),j=await r.json();avisar(j.error||j.aviso||'');return r.ok}
+ catch(_){avisar('No llego al PC. ¿Está encendido y en la misma wifi?');return false}}
+$('menu').innerHTML=SECCIONES.map(([i,t,d,s])=>`<button data-v="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><div><b>${t}</b><span>${d}</span></div></button>`).join('');
+$('abrir').innerHTML=WEBS.map(([i,t])=>`<button data-w="${i}">${t}</button>`).join('');
+function ver(v){const s=SECCIONES.find(x=>x[0]===v);$('menu').hidden=!!s;$('volver').hidden=!s;$('titulo').textContent=s?s[1]:'Mando del PC';
+ for(const [i] of SECCIONES)$(i).hidden=i!==v;avisar('')}
+document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.v)ver(d.v);else if(b.id==='volver')ver();else if(d.o)pedir('/hacer/'+d.o);else if(d.w)pedir('/abrir/'+d.w);
+ else if(d.d)pedir('/dormir',{min:+d.d});else if(b.id==='enviar')mandar()};
+async function mandar(){const c=$('texto');if(c.value&&await pedir('/escribir',{texto:c.value}))c.value=''}
+$('texto').onkeydown=e=>{if(e.key==='Enter')mandar()};
+const pad=$('pad');let a=null,dx=0,dy=0,m=0,ocupado=false;
+async function mover(){if(ocupado)return;ocupado=true;while(Math.round(dx)||Math.round(dy)){const x=Math.round(dx),y=Math.round(dy);dx=dy=0;await pedir('/raton',{dx:x,dy:y})}ocupado=false}
+pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);a=[e.clientX,e.clientY];m=0};
+pad.onpointermove=e=>{if(!a)return;const x=e.clientX-a[0],y=e.clientY-a[1];a=[e.clientX,e.clientY];m+=Math.abs(x)+Math.abs(y);dx+=x*2;dy+=y*2;mover()};
+pad.onpointerup=()=>{a=null;if(m<6)pedir('/hacer/clic')};pad.onpointercancel=()=>a=null;
+ver();
+}</script></body></html>
