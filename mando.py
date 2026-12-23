@@ -1,7 +1,10 @@
 """Mando del PC desde el móvil. Solo usa Python, sin instalar nada más.
 
-Se abre con ABRIR-MANDO.bat. Funciona mientras la ventana negra esté abierta.
+Se abre con CONECTAR MOVIL.bat y se queda funcionando sin ventana.
 Solo atiende a aparatos de la wifi creada por el PC que tengan la clave (se guarda en clave.txt).
+
+Recorrido de una orden: el móvil hace POST /hacer/pausa?k=CLAVE, do_POST comprueba la red y la
+clave (permitido), busca "pausa" en ACCIONES y esa función pulsa la tecla en Windows.
 """
 import base64
 import ctypes
@@ -30,18 +33,21 @@ BLOQUEO_SEG = 300
 # Códigos de tecla de Windows
 IZQ, DER, BORRAR, INTRO = 0x25, 0x27, 0x08, 0x0D
 SILENCIO, BAJAR, SUBIR, PLAY = 0xAD, 0xAE, 0xAF, 0xB3
+# Teclas que Windows distingue de las del teclado numérico con un aviso extra
 EXTENDIDAS = {IZQ, DER, SILENCIO, BAJAR, SUBIR, PLAY}
 
 
 def tecla(codigo, veces=1):
+    """Pulsa y suelta una tecla, como si se hiciera en el teclado del PC."""
     extra = 1 if codigo in EXTENDIDAS else 0
     for _ in range(veces):
         ctypes.windll.user32.keybd_event(codigo, 0, extra, 0)
-        ctypes.windll.user32.keybd_event(codigo, 0, extra | 2, 0)
+        ctypes.windll.user32.keybd_event(codigo, 0, extra | 2, 0)      # 2 = soltar
         time.sleep(0.02)
 
 
 def raton(evento, dx=0, dy=0):
+    """Evento de ratón. 0x0001 mueve (dx, dy) desde donde está; 0x0002 y 0x0004 pulsan y sueltan."""
     ctypes.windll.user32.mouse_event(evento, dx, dy, 0, 0)
 
 
@@ -54,6 +60,7 @@ def ejecutar(*orden):
     subprocess.Popen(orden)
 
 
+# Lista cerrada de órdenes: lo que no esté aquí no se puede ejecutar desde el móvil
 ACCIONES = {
     "pausa": lambda: tecla(PLAY),
     "atras": lambda: tecla(IZQ),
@@ -81,6 +88,7 @@ WEBS = {
 }
 
 
+# Estructuras que pide SendInput. Tienen que medir lo mismo que en C o Windows las rechaza.
 class _Teclado(ctypes.Structure):
     _fields_ = [("vk", wintypes.WORD), ("letra", wintypes.WORD), ("flags", wintypes.DWORD),
                 ("time", wintypes.DWORD), ("extra", ctypes.c_size_t)]
@@ -111,17 +119,19 @@ def escribir(texto):
         time.sleep(0.005)
 
 
-temporizador = None
+temporizador = None             # cuenta atrás de "Dormir"; solo hay una a la vez
 candado = threading.Lock()
 
 
 def suspender():
+    """Pausa la serie y suspende el PC."""
     tecla(PLAY)
     time.sleep(1)
     ctypes.windll.powrprof.SetSuspendState(0, 0, 0)
 
 
 def dormir(minutos):
+    """Programa la suspensión. Pedir otra sustituye a la anterior y 0 la quita."""
     global temporizador
     if minutos not in (0, 30, 60, 90):
         raise ValueError
@@ -136,6 +146,8 @@ def dormir(minutos):
         temporizador.start()
     return "El PC se suspenderá a las " + time.strftime("%H:%M", time.localtime(time.time() + minutos * 60))
 
+
+# Icono de la pantalla de inicio, dentro del código para no depender de otro archivo
 ICONO = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAAAYFBMVEX////9/f36+vqfoKIxhWAyg2Awgl4vfVsvfFsvfFoufFove1oue1osZU4yVEggSTobMywVGx4SFhoRFhoRFhkQFhkRFRkQFRkQFRgQFBgPEBUODhQODRQODBMJDBECBAlFGVQYAAADrUlEQVR4nO3c63qiMBAGYNQEzHJWLA0Huf+7bNB2f63BJPgNdue7gb7NM4FkIomSN0xEDfAJo1FhNCqMRoXRqDAaFUajwmhUGI0Ko1FhNCqMRoXRqDAaFUajwmhUGI3Kr0WrDBh1XAGt0kQKYGSsVCg6jUWWl8AUmWGHoZXIq7obgenPVS4Se43Y0UqWzajbBphWD12Z2NVWtDGPuvnU2Fw+xyrzHulUlGOLJs85j5W01bUFfYzzRlOYzWAPhfjjhU5FNTYkZt12tWWgreWR1TTkmzq3PPgeo5XMu5YK3YyleDwZH6MzMw2JqsOMdF95jTSjGc1oRjPamtPp/dAf1+vp483Qp2taTN0qgw1ET4foUE9r1AgWHe2L6RquxqL3UXSoJh3KBqN3u2gvu9AJCR/pnRns0AkJR0dmsHeBExKPvg32PCH9t2sU6HuNBExIGvRcI/tDN3lOSCL0z4TsvQabDB3t5od2PTUebDr0vUakzyqKEn2vkdJ9QtKi7xNSu05IYvTPQ9ttQpKjfx7aLm/IDaDdJ+QW0M6rqG2gHVdRG0H/XUU9pd4MOvre1jxT2BtC32pEXp9Qbwo9V0j/Vujbg69/r/Jw2ahvBO3y7NgI2nWvuwW0c1eBHu2xFSBHu6/xyNE+q2litN++hXhj67dDJG0hmGFOJ68GKhX6u+vh14akaosF9JeI0GGdPLJWb9ghBkFTPbQ7jUevcA6APyha4cQFjDbPuRXOtuCHn2ucIoLR65zXItEf18J1CUqPNmrfNyAhWq/0aw/+ORCjGc1oRv9WtIrf8Of1JnVHhdY6jx+7LOi5Ps40Ynt12Ec6q8kKxPbFiBU9V7W+4MFtayo6tcCsI53KQncNeLDbputLS0EvoZNU5NXYm38dF92NdSGsqqWPKLM4Kaq6A+ZclZm1NpbRiUpEnOXIxCJZMD/xNXOqkljiEh+zxe+Zn/puXAHzxBfYv/dj982F0agwGpX/FH1MXS/DoEeb97xjFi+VeDlaycz1MoxcEqOVKM6D42UYemG1/Gq0ksWgXS/D0GMZWCGBI52dtPvG5jLk1kslXotORTl49HOaobI0NV6N9mxCLTQIGP2PxLk7eb4oxXrlyKvR86U2l4vjfvs8VkF/NPzlEpfD0PUO6fr5Gp1nNlWvQ5sKqRxTzO9+WrSSInaKXLoaCoB236ovdTUQaIIwGhVGo8JoVBiNCqNRYTQqjEaF0agwGhVGo8JoVBiNCqNRYTQqjEaF0agwGpUv6qgZgh30C18AAAAASUVORK5CYII="
 )
@@ -144,6 +156,7 @@ PAGINA_HTML = AQUI / "pagina.html"
 
 
 def leer_clave():
+    """Devuelve la clave guardada o crea una. Sin caracteres que se confundan, como la l y el 1."""
     if CLAVE_TXT.exists():
         clave = CLAVE_TXT.read_text(encoding="utf-8").strip()
         if len(clave) >= 8:
@@ -155,12 +168,13 @@ def leer_clave():
 
 
 CLAVE = ""
-fallos = {}
+fallos = {}             # ip -> (intentos fallidos seguidos, momento del último)
 visto = 0.0             # última vez que un móvil ha entrado con la clave
 LOCALES = {"/conectar", "/qr.js", "/local/enlace", "/local/estado", "/local/wifi"}
 
 
 def encender_wifi():
+    """Lanza wifi.ps1, que devuelve el nombre y la clave de la wifi del PC en JSON."""
     try:
         hecho = subprocess.run(
             ["powershell", "-NoProfile", "-NonInteractive", "-Command", (AQUI / "wifi.ps1").read_text(encoding="utf-8")],
@@ -171,6 +185,7 @@ def encender_wifi():
 
 
 class Mando(BaseHTTPRequestHandler):
+    """Atiende cada petición: GET sirve las páginas y POST ejecuta las órdenes."""
     timeout = 10
 
     def responder(self, codigo, cuerpo, tipo="application/json; charset=utf-8"):
@@ -187,6 +202,7 @@ class Mando(BaseHTTPRequestHandler):
         self.responder(codigo, json.dumps({"error": texto}, ensure_ascii=False))
 
     def permitido(self, consulta):
+        """Tres filtros antes de obedecer: red del PC, aparato no bloqueado y clave correcta."""
         ip = self.client_address[0]
         if ip != "127.0.0.1" and ipaddress.ip_address(ip) not in RED:
             self.error(403, "Conecta el iPhone a la wifi creada por el PC")
@@ -196,6 +212,7 @@ class Mando(BaseHTTPRequestHandler):
             self.error(429, "Demasiados intentos. Espera 5 minutos.")
             return False
         dada = consulta.get("k", [""])[0]
+        # compare_digest tarda lo mismo acierte o no, para no dar pistas de la clave
         if not hmac.compare_digest(dada.encode(), CLAVE.encode()):
             fallos[ip] = ((0 if n >= MAX_FALLOS else n) + 1, time.time())
             self.error(403, "La clave no es correcta")
@@ -246,13 +263,14 @@ class Mando(BaseHTTPRequestHandler):
             datos = json.loads(self.rfile.read(largo) or b"{}")
             if not isinstance(datos, dict):
                 raise ValueError
+            # "/hacer/pausa" -> zona "hacer", orden "pausa"
             _, zona, *resto = url.path.split("/")
             orden = "/".join(resto)
             if zona == "hacer" and orden in ACCIONES:
                 ACCIONES[orden]()
             elif zona == "abrir" and orden in WEBS:
                 webbrowser.open(WEBS[orden])
-            elif url.path == "/raton":
+            elif url.path == "/raton":      # movimiento limitado a 600 px por mensaje
                 raton(0x0001, *(max(-600, min(600, int(datos.get(c, 0)))) for c in ("dx", "dy")))
             elif url.path == "/escribir":
                 escribir(str(datos.get("texto", ""))[:200])

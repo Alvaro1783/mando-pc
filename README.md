@@ -14,6 +14,8 @@ Convierte el móvil en el mando de tu ordenador. Pensado para ver series con el 
 - **Dormir:** pausa y suspende el PC a los 30, 60 o 90 minutos.
 - **Pantallas:** solo tele, solo PC o las dos.
 
+El porqué de cada decisión, los problemas y lo que falta están en la [memoria del proyecto](MEMORIA.md).
+
 ## Cómo se usa
 
 Necesita Windows 10 u 11, Python 3 y un PC que pueda crear una zona wifi.
