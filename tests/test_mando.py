@@ -27,14 +27,15 @@ class PruebasMando(unittest.TestCase):
         mando.fallos.clear()
         self.servidor = mando.Servidor(("127.0.0.1", 0), mando.Mando)
         mando.PUERTO = self.servidor.server_port
-        threading.Thread(target=self.servidor.serve_forever, daemon=True).start()
+        self.hilo = threading.Thread(target=self.servidor.serve_forever, daemon=True)
+        self.hilo.start()
         self.addCleanup(self.servidor.server_close)
         self.addCleanup(self.servidor.shutdown)
 
-    def pedir(self, ruta, datos=None, clave=CLAVE, metodo="POST", host=None):
+    def pedir(self, ruta, datos=None, clave=CLAVE, metodo="POST", host=None, origen=None):
         pet = urllib.request.Request(
             f"http://127.0.0.1:{mando.PUERTO}{ruta}?k={clave}", method=metodo,
-            data=None if datos is None else json.dumps(datos).encode(), headers={"Host": host} if host else {})
+            data=None if datos is None else json.dumps(datos).encode(), headers={k: v for k, v in (("Host", host), ("Origin", origen)) if v})
         try:
             with urllib.request.urlopen(pet) as r:
                 return r.status
@@ -85,6 +86,14 @@ class PruebasMando(unittest.TestCase):
     def test_pantalla_qr_solo_en_el_pc(self):
         self.assertEqual(self.pedir("/conectar", metodo="GET"), 200)
         self.assertEqual(self.pedir("/conectar", metodo="GET", host="otra.web"), 403)
+
+    def test_apagar_solo_desde_la_pantalla_del_pc(self):
+        self.assertEqual(self.pedir("/local/cerrar"), 403)
+        self.assertEqual(self.pedir("/local/cerrar", origen="https://otra.web"), 403)
+        self.assertEqual(self.pedir("/hacer/pausa"), 200)
+        self.assertEqual(self.pedir("/local/cerrar", origen=f"http://127.0.0.1:{mando.PUERTO}"), 200)
+        self.hilo.join(5)
+        self.assertFalse(self.hilo.is_alive())
 
 
 if __name__ == "__main__":

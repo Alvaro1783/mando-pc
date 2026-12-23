@@ -1,6 +1,6 @@
 """Mando del PC desde el móvil. Solo usa Python, sin instalar nada más.
 
-Se abre con CONECTAR MOVIL.bat y se queda funcionando sin ventana.
+Se abre con MandoPC.exe o CONECTAR MOVIL.bat y se queda funcionando sin ventana.
 Solo atiende a aparatos de la wifi creada por el PC que tengan la clave (se guarda en clave.txt).
 
 Recorrido de una orden: el móvil hace POST /hacer/pausa?k=CLAVE, do_POST comprueba la red y la
@@ -11,6 +11,7 @@ import ctypes
 import hmac
 import ipaddress
 import json
+import os
 import secrets
 import subprocess
 import sys
@@ -25,8 +26,11 @@ from urllib.parse import parse_qs, urlparse
 PUERTO = 8765
 IP_PC = "192.168.137.1"    # la del PC en la wifi que crea él mismo (zona con cobertura)
 RED = ipaddress.ip_network("192.168.137.0/24")
+EXE = getattr(sys, "frozen", False)      # True dentro de MandoPC.exe
 AQUI = Path(__file__).resolve().parent
-CLAVE_TXT = AQUI / "clave.txt"
+# El .exe se descomprime en una carpeta nueva cada vez, así que la clave se guarda fuera
+DATOS = Path(os.environ["LOCALAPPDATA"]) / "MandoPC" if EXE else AQUI
+CLAVE_TXT = DATOS / "clave.txt"
 MAX_FALLOS = 10          # claves erróneas seguidas antes de bloquear un aparato
 BLOQUEO_SEG = 300
 
@@ -163,6 +167,7 @@ def leer_clave():
             return clave
     letras = "abcdefghjkmnpqrstuvwxyz23456789"
     clave = "".join(secrets.choice(letras) for _ in range(10))
+    DATOS.mkdir(parents=True, exist_ok=True)
     CLAVE_TXT.write_text(clave, encoding="utf-8")
     return clave
 
@@ -178,7 +183,7 @@ def encender_wifi():
     try:
         hecho = subprocess.run(
             ["powershell", "-NoProfile", "-NonInteractive", "-Command", (AQUI / "wifi.ps1").read_text(encoding="utf-8")],
-            capture_output=True, timeout=40, creationflags=0x08000000)      # sin ventana
+            stdin=subprocess.DEVNULL, capture_output=True, timeout=40, creationflags=0x08000000)      # sin ventana
         return json.loads(hecho.stdout.decode("utf-8"))
     except (OSError, ValueError, subprocess.TimeoutExpired):
         return {"error": "No he podido encender la wifi"}
@@ -250,8 +255,19 @@ class Mando(BaseHTTPRequestHandler):
             datos = encender_wifi()
         self.responder(200, json.dumps(datos, ensure_ascii=False))
 
+    def cerrar(self):
+        """Botón "Apagar el mando". El Origin impide que otra web lo pulse por su cuenta."""
+        propio = f"127.0.0.1:{PUERTO}"
+        if (self.client_address[0] != "127.0.0.1" or self.headers.get("Host") != propio
+                or self.headers.get("Origin") != f"http://{propio}"):
+            return self.error(403, "Solo desde el propio PC")
+        self.responder(200, json.dumps({"ok": True}))
+        threading.Thread(target=self.server.shutdown, daemon=True).start()
+
     def do_POST(self):
         url = urlparse(self.path)
+        if url.path == "/local/cerrar":
+            return self.cerrar()
         consulta = parse_qs(url.query)
         if not self.permitido(consulta):
             return
@@ -302,7 +318,7 @@ def main():
         servidor = Servidor(("0.0.0.0", PUERTO), Mando)
     except OSError:
         servidor = None         # ya estaba abierto
-    if "--conectar" in sys.argv:
+    if EXE or "--conectar" in sys.argv:
         threading.Timer(0.5, webbrowser.open, [f"http://127.0.0.1:{PUERTO}/conectar"]).start()
     if servidor is None:
         return

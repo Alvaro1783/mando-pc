@@ -5,16 +5,19 @@ main{max-width:920px;padding:32px;display:grid;gap:26px}h1{font-size:40px;line-h
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}.c{background:#2a221d;border-radius:20px;padding:24px;display:grid;gap:14px;align-content:start}
 h2{font-size:22px;line-height:1.2;margin:0}.q{background:#fff;border-radius:14px;padding:14px;aspect-ratio:1;width:100%;max-width:300px;display:grid;place-items:center;color:#333;text-align:center;font-size:16px}.q svg{width:100%;height:100%;display:block}
 #ok{background:#ff6b3d;color:#1d0d06;border-radius:20px;padding:26px;font-weight:700;font-size:22px}
+button{font:inherit;color:#f6eee6;background:#2a221d;border:1px solid #6b5a4e;border-radius:14px;padding:12px 20px;cursor:pointer}button:hover{background:#3a2f28}
 </style></head><body><main><h1>Conecta tu móvil</h1>
 <div id="ok" hidden>Móvil conectado. Ya puedes cerrar esta página.</div>
 <div class="g"><section class="c"><h2>1. Únete a la wifi del PC</h2><div class="q" id="q1">Encendiendo la wifi…</div><p id="t1">Apunta con la cámara y toca el aviso.</p></section>
-<section class="c"><h2>2. Abre el mando</h2><div class="q" id="q2"></div><p>Apunta otra vez. Después, en Safari: Compartir &gt; Añadir a pantalla de inicio.</p></section></div>
-<p>Solo hace falta la primera vez. Luego basta con tocar el icono del móvil. No enseñes esta página a nadie que no quieras que maneje tu PC.</p>
+<section class="c"><h2>2. Abre el mando</h2><div class="q" id="q2"></div><p>Apunta otra vez. Después, en iPhone: Compartir &gt; Añadir a pantalla de inicio.</p></section></div>
+<p>Los QR solo hacen falta la primera vez. Luego, con el programa abierto y el móvil en la wifi del PC, basta con tocar el icono. No enseñes esta página a nadie que no quieras que maneje tu PC.</p>
+<p><button id="fin">Apagar el mando</button></p>
 </main><script src="/qr.js"></script><script>{
 const $=i=>document.getElementById(i),qr=(id,t)=>{const q=qrcode(0,'M');q.addData(t,'Byte');q.make();$(id).innerHTML=q.createSvgTag({scalable:true,margin:0})};
 const esc=t=>t.replace(/([\\;,:"])/g,'\\$1'),leer=async r=>(await fetch(r)).json();
 leer('/local/enlace').then(j=>qr('q2',j.url));
 leer('/local/wifi').then(j=>{if(j.error)throw j.error;qr('q1',`WIFI:T:WPA;S:${esc(j.nombre)};P:${esc(j.clave)};;`);$('t1').textContent='Apunta con la cámara y toca el aviso. Se llama '+j.nombre+'.'})
 .catch(()=>{$('q1').textContent='No he podido encenderla sola';$('t1').textContent='Enciéndela en Configuración > Red e Internet > Zona con cobertura inalámbrica móvil. Allí verás su QR.'});
-setInterval(async()=>{try{$('ok').hidden=!(await leer('/local/estado')).conectado}catch(_){}},2000);
+$('fin').onclick=async()=>{const r=await fetch('/local/cerrar',{method:'POST'}).catch(()=>0);if(r.ok){document.querySelector('main').innerHTML='<h1>Mando apagado</h1><p>Para volver a usarlo, abre otra vez el programa. Ya puedes cerrar esta página.</p>';clearInterval(reloj)}};
+const reloj=setInterval(async()=>{try{$('ok').hidden=!(await leer('/local/estado')).conectado}catch(_){}},2000);
 }</script></body></html>
