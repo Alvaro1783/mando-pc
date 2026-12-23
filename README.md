@@ -18,13 +18,19 @@ El porqué de cada decisión, los problemas y lo que falta están en la [memoria
 
 ## Cómo se usa
 
-Necesita Windows 10 u 11, Python 3 y un PC que pueda crear una zona wifi.
+Necesita Windows 10 u 11 con wifi y [Python 3](https://www.python.org/downloads/), que es gratis. En el móvil no se instala nada.
 
-1. Descarga el proyecto y abre `CONECTAR MOVIL.bat`.
-2. Escanea el primer QR para unirte a la wifi del PC.
-3. Escanea el segundo para abrir el mando y añádelo a la pantalla de inicio.
+1. Arriba en esta página, pulsa **Code > Download ZIP**.
+2. Haz clic derecho en el ZIP y elige **Extraer todo**. No funciona si se abre dentro del ZIP.
+3. En la carpeta nueva, abre `CONECTAR MOVIL.bat`. Se abre una página con dos QR, creados en ese momento para tu PC.
+4. Escanea el primero con la cámara del móvil para unirte a la wifi del PC.
+5. Escanea el segundo para abrir el mando y añádelo a la pantalla de inicio.
 
-Si Windows pregunta por el firewall, permite el acceso. `ARRANQUE-AUTOMATICO.bat` hace que se abra al iniciar sesión; ejecutarlo otra vez lo quita.
+**Avisos de Windows:** al abrirlo puede salir "Windows protegió su PC", porque el archivo viene de internet y no está firmado. El código está aquí para revisarlo; si te fías, pulsa **Más información > Ejecutar de todas formas**. Si pregunta por el firewall, permite el acceso.
+
+**Si la wifi no se enciende sola,** actívala en Configuración > Red e Internet > Zona con cobertura inalámbrica móvil. El PC tiene que estar conectado a internet.
+
+`ARRANQUE-AUTOMATICO.bat` hace que se abra al iniciar sesión; ejecutarlo otra vez lo quita.
 
 ## Cómo funciona
 
