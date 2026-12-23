@@ -46,7 +46,3 @@ Hay tres filtros antes de obedecer una orden: que venga de la red del PC, que el
 - Un icono junto al reloj para ver si está encendido y cerrarlo.
 - Cifrado propio.
 - Órdenes por voz con Atajos de iPhone, que ya se pueden montar porque cada orden es una dirección web.
-
-## Autoría
-
-La idea, los requisitos, las decisiones de uso y la prueba en el iPhone son de Álvaro Egea Sánchez. El código se ha desarrollado con ayuda de Claude.

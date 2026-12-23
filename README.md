@@ -54,4 +54,4 @@ Simulan las llamadas a Windows, así que funcionan en cualquier sistema.
 
 ## Créditos
 
-Desarrollado con ayuda de Claude. El QR se genera con [qrcode-generator](https://www.npmjs.com/package/qrcode-generator), de Kazuhiko Arase (MIT).
+El QR se genera con [qrcode-generator](https://www.npmjs.com/package/qrcode-generator), de Kazuhiko Arase (MIT).
